@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Menu, X } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Menu, X, Send } from 'lucide-react';
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -22,6 +24,21 @@ const Navbar = () => {
       document.body.style.overflow = 'unset';
     };
   }, [mobileMenuOpen]);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData);
+
+    // Construct mailto link
+    const subject = encodeURIComponent(`Inquiry from ${data.name}: ${data.subject}`);
+    const body = encodeURIComponent(
+      `Name: ${data.name}\nEmail: ${data.email}\n\nMessage:\n${data.message}`
+    );
+
+    window.location.href = `mailto:techsupport@ahimsa.global?subject=${subject}&body=${body}`;
+    setIsModalOpen(false);
+  };
 
   const navLinks = [
     { name: 'Features', href: '#features' },
@@ -58,8 +75,11 @@ const Navbar = () => {
               {link.name}
             </a>
           ))}
-          <button className="px-6 xl:px-8 py-3 bg-black text-white text-[10px] font-black uppercase tracking-[0.3em] hover:bg-[#15C0A1] transition-all duration-300">
-            Get Started
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="px-6 xl:px-8 py-3 bg-black text-white text-[10px] font-black uppercase tracking-[0.3em] hover:bg-[#15C0A1] transition-all duration-300"
+          >
+            Contact Us
           </button>
         </div>
 
@@ -89,12 +109,85 @@ const Navbar = () => {
             ))}
             <button
               className="mt-8 px-8 py-4 bg-black text-white text-sm font-black uppercase tracking-widest hover:bg-[#15C0A1] transition-all fade-in-up stagger-4"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setIsModalOpen(true);
+              }}
             >
-              Get Started
+              Contact Us
             </button>
           </div>
         </div>
+      )}
+
+      {/* Contact Modal */}
+      {isModalOpen && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-5 force-cursor-auto">
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setIsModalOpen(false)}
+          ></div>
+          <div className="relative bg-white w-full max-w-lg p-6 sm:p-8 lg:p-10 shadow-2xl animate-in slide-in-from-bottom-10 fade-in duration-300">
+            <button
+              onClick={() => setIsModalOpen(false)}
+              className="absolute top-4 right-4 p-2 hover:bg-black/5 rounded-full transition-colors"
+            >
+              <X size={24} />
+            </button>
+
+            <h3 className="text-2xl sm:text-3xl font-black uppercase tracking-tighter mb-2">Get in Touch</h3>
+            <p className="text-sm text-black/50 font-medium mb-8">We'll get back to you regarding your inquiry.</p>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="text-[9px] font-black uppercase tracking-widest opacity-40 block mb-2">Name</label>
+                <input
+                  required
+                  name="name"
+                  type="text"
+                  className="w-full bg-zinc-50 border border-black/10 p-3 text-sm font-medium focus:outline-none focus:border-[#15C0A1] transition-colors"
+                  placeholder="Enter your name"
+                />
+              </div>
+              <div>
+                <label className="text-[9px] font-black uppercase tracking-widest opacity-40 block mb-2">Email</label>
+                <input
+                  required
+                  name="email"
+                  type="email"
+                  className="w-full bg-zinc-50 border border-black/10 p-3 text-sm font-medium focus:outline-none focus:border-[#15C0A1] transition-colors"
+                  placeholder="Enter your email"
+                />
+              </div>
+              <div>
+                <label className="text-[9px] font-black uppercase tracking-widest opacity-40 block mb-2">Subject</label>
+                <select
+                  name="subject"
+                  className="w-full bg-zinc-50 border border-black/10 p-3 text-sm font-medium focus:outline-none focus:border-[#15C0A1] transition-colors"
+                >
+                  <option value="General Inquiry">General Inquiry</option>
+                  <option value="Enterprise Integration">Enterprise Integration</option>
+                  <option value="Technical Support">Technical Support</option>
+                  <option value="Partnership">Partnership</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-[9px] font-black uppercase tracking-widest opacity-40 block mb-2">Message</label>
+                <textarea
+                  required
+                  name="message"
+                  rows="4"
+                  className="w-full bg-zinc-50 border border-black/10 p-3 text-sm font-medium focus:outline-none focus:border-[#15C0A1] transition-colors resize-none"
+                  placeholder="How can we help you?"
+                ></textarea>
+              </div>
+              <button type="submit" className="btn-action w-full justify-center mt-4">
+                Send Message <Send size={16} />
+              </button>
+            </form>
+          </div>
+        </div>,
+        document.body
       )}
     </nav>
   );

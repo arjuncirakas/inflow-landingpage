@@ -30,7 +30,7 @@ function App() {
   }, []);
 
   return (
-    <div className="bg-white selection:bg-[#15C0A1] selection:text-white overflow-x-hidden p-10">
+    <div className="bg-white selection:bg-[#15C0A1] selection:text-white overflow-x-hidden">
       <Navbar />
       <main>
         <Hero />
