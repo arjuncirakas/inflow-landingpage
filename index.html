@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="InFlow - Intelligent Framework for Logically Organised Work. A high-precision framework unifying fragmented construction workflows." />
+    <meta name="theme-color" content="#00d2c1" />
+    <title>InFlow — Intelligent Construction Task Management</title>
+  </head>
+  <body>
+    <div class="grain"></div>
+    <div class="custom-cursor" id="cursor"></div>
+    <div class="cursor-follower" id="follower"></div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+    <script>
+      // Custom Cursor Logic
+      const cursor = document.getElementById('cursor');
+      const follower = document.getElementById('follower');
+      
+      if (window.innerWidth > 768) {
+        document.addEventListener('mousemove', e => {
+          const x = e.clientX;
+          const y = e.clientY;
+          cursor.style.left = x + 'px';
+          cursor.style.top = y + 'px';
+          follower.style.left = x + 'px';
+          follower.style.top = y + 'px';
+        });
+        
+        document.addEventListener('mousedown', () => {
+          follower.style.transform = 'translate(-50%, -50%) scale(0.5)';
+        });
+        
+        document.addEventListener('mouseup', () => {
+          follower.style.transform = 'translate(-50%, -50%) scale(1)';
+        });
+      }
+    </script>
+  </body>
+</html>
